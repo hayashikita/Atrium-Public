@@ -114,6 +114,8 @@ class HimitsuStrings {
     '公開發行版，不包含私人伺服器或預設帳號。',
     'Public distribution without private servers or preconfigured accounts.',
   );
+  String get online => pick('在线', '線上', 'Online');
+  String get offline => pick('离线', '離線', 'Offline');
   String get account => pick('账户与偏好', '帳戶與偏好', 'Account & preferences');
   String get languageLabel => pick('语言', '語言', 'Language');
   String get theme => pick('主题', '主題', 'Theme');
