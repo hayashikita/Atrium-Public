@@ -83,6 +83,37 @@ class HimitsuStrings {
   String get username => pick('用户名', '使用者名稱', 'Username');
   String get password => pick('密码', '密碼', 'Password');
   String get connect => pick('连接', '連線', 'Connect');
+  String get addConnection => pick('添加连接', '新增連線', 'Add connection');
+  String get connectionName => pick('连接名称', '連線名稱', 'Connection name');
+  String get host => pick('主机地址', '主機位址', 'Host');
+  String get port => pick('端口', '連接埠', 'Port');
+  String get save => pick('保存', '儲存', 'Save');
+  String get cancel => pick('取消', '取消', 'Cancel');
+  String get delete => pick('删除', '刪除', 'Delete');
+  String get edit => pick('编辑', '編輯', 'Edit');
+  String get noConnections => pick('还没有连接', '還沒有連線', 'No connections yet');
+  String get requiredField => pick('请填写此项', '請填寫此項', 'This field is required');
+  String get invalidPort => pick(
+    '端口必须是 1–65535',
+    '連接埠必須是 1–65535',
+    'Port must be between 1 and 65535',
+  );
+  String get connecting => pick('正在连接…', '正在連線…', 'Connecting…');
+  String get retry => pick('重试', '重試', 'Retry');
+  String get trustHost => pick('信任这台主机？', '信任這台主機？', 'Trust this host?');
+  String get hostKeyChanged =>
+      pick('主机指纹已变化', '主機指紋已變更', 'Host fingerprint changed');
+  String get fingerprint => pick('指纹', '指紋', 'Fingerprint');
+  String get trustAndConnect => pick('信任并连接', '信任並連線', 'Trust & connect');
+  String get newFolder => pick('新建文件夹', '新增資料夾', 'New folder');
+  String get folderName => pick('文件夹名称', '資料夾名稱', 'Folder name');
+  String get emptyFolder =>
+      pick('这个文件夹是空的', '這個資料夾是空的', 'This folder is empty');
+  String get loginFailed => pick(
+    '登录失败，请检查地址和凭据',
+    '登入失敗，請檢查位址與憑證',
+    'Sign-in failed. Check the address and credentials.',
+  );
   String get refresh => pick('刷新', '重新整理', 'Refresh');
   String get protection => pick('保护', '防護', 'Protection');
   String get queries => pick('查询', '查詢', 'Queries');

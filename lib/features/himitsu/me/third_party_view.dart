@@ -46,6 +46,34 @@ class ThirdPartyView extends StatelessWidget {
         sourceUrl: 'https://github.com/AdguardTeam/AdGuardHome',
         licenseUrl: 'https://github.com/AdguardTeam/AdGuardHome/blob/master/LICENSE.txt',
       ),
+      const _ThirdPartyProject(
+        name: 'dartssh2',
+        author: 'Terminal Studio and contributors',
+        description: 'Pure Dart SSH and SFTP client used by Terminal.',
+        license: 'MIT',
+        sourceUrl: 'https://github.com/TerminalStudio/dartssh2',
+        licenseUrl:
+            'https://github.com/TerminalStudio/dartssh2/blob/master/LICENSE',
+      ),
+      const _ThirdPartyProject(
+        name: 'xterm.dart',
+        author: 'Terminal Studio and contributors',
+        description:
+            'Terminal emulator rendered by the Atrium Terminal module.',
+        license: 'MIT',
+        sourceUrl: 'https://github.com/TerminalStudio/xterm.dart',
+        licenseUrl:
+            'https://github.com/TerminalStudio/xterm.dart/blob/master/LICENSE',
+      ),
+      const _ThirdPartyProject(
+        name: 'flutter_secure_storage',
+        author: 'Mogol and contributors',
+        description:
+            'Platform-protected credential storage for Gallery connections.',
+        license: 'BSD-3-Clause',
+        sourceUrl: 'https://github.com/mogol/flutter_secure_storage',
+        licenseUrl: 'https://github.com/mogol/flutter_secure_storage/blob/develop/LICENSE',
+      ),
     ];
     return CommonScaffold(
       title: s.pick('第三方与开源许可', '第三方與開源授權', 'Third-party & open-source'),

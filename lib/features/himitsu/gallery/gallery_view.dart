@@ -1,3 +1,5 @@
+import 'package:fl_clash/features/himitsu/gallery/connection_list_view.dart';
+import 'package:fl_clash/features/himitsu/gallery/gallery_store.dart';
 import 'package:fl_clash/features/himitsu/strings.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +31,12 @@ class GalleryView extends StatelessWidget {
             title: s.terminal,
             description: s.terminalDesc,
             color: const Color(0xFF252525),
-            onTap: () => _showComingSoon(context, s.terminal),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const ConnectionListView(type: GalleryProfileType.ssh),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           _GalleryCard(
@@ -37,7 +44,12 @@ class GalleryView extends StatelessWidget {
             title: 'AList',
             description: s.alistDesc,
             color: const Color(0xFFCC0000),
-            onTap: () => _showComingSoon(context, 'AList'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const ConnectionListView(type: GalleryProfileType.alist),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           _GalleryCard(

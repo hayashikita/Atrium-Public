@@ -7,15 +7,17 @@ Atrium is an open-source network and self-hosted tools console for Android and d
 - VPN client powered by FlClash and mihomo.
 - Per-app routing with multi-select assignment.
 - AdGuard Home dashboard, query log, filters, clients, and DNS rewrites.
-- Gallery for self-hosted tools, beginning with Terminal and AList.
+- Gallery with saved SSH terminals and multi-account AList file management.
 - Material-style adaptive interface with multilingual support.
 - No private servers, accounts, credentials, or preconfigured personal services.
 
-## Gallery roadmap
+## Gallery
 
-- Terminal: saved SSH connections and interactive remote terminal sessions.
-- AList: multiple account profiles and file management for user-owned AList instances.
+- Terminal: saved SSH connections, host-fingerprint verification, and interactive remote terminal sessions.
+- AList: multiple account profiles, browsing, opening files, creating folders, and deletion for user-owned AList instances.
 - Additional self-hosted tools will be added as independent Gallery modules.
+
+Connection passwords are stored through the operating system's protected credential store. Atrium does not include or transmit preconfigured accounts.
 
 ## Identity
 
