@@ -1,0 +1,40 @@
+# Atrium
+
+Atrium is an open-source network and self-hosted tools console for Android and desktop platforms. The public distribution is formally identified as **Atrium (Public)** in application details, while the product and interface use the shorter Atrium brand.
+
+## Features
+
+- VPN client powered by FlClash and mihomo.
+- Per-app routing with multi-select assignment.
+- AdGuard Home dashboard, query log, filters, clients, and DNS rewrites.
+- Gallery for self-hosted tools, beginning with Terminal and AList.
+- Material-style adaptive interface with multilingual support.
+- No private servers, accounts, credentials, or preconfigured personal services.
+
+## Gallery roadmap
+
+- Terminal: saved SSH connections and interactive remote terminal sessions.
+- AList: multiple account profiles and file management for user-owned AList instances.
+- Additional self-hosted tools will be added as independent Gallery modules.
+
+## Identity
+
+- Product name: Atrium
+- Distribution name: Atrium (Public)
+- Android application ID: `tech.himitsuincident.atrium`
+- Initial public version: `1.0.0+1`
+
+## Build from source
+
+1. Install Flutter 3.44.4, Java 17, Go 1.26.4, and Android NDK r28c.
+2. Initialize the core source when required by the target build.
+3. Install Flutter dependencies.
+4. Run the platform build through `setup.dart` or the included GitHub Actions workflow.
+
+## Open-source foundations
+
+Atrium builds on FlClash, mihomo, and other projects listed in the application's third-party section. Their respective licenses and notices remain applicable.
+
+## License
+
+Atrium is distributed under GPL-3.0. See [LICENSE](LICENSE).

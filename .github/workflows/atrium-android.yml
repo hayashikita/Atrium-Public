@@ -1,0 +1,197 @@
+name: Atrium Public Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+env:
+  FLUTTER_VERSION: '3.44.4'
+  GO_VERSION: '1.26.4'
+  NDK_VERSION: 'r28c'
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64:
+    name: Build signed ARM64 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout Atrium
+        uses: actions/checkout@v4
+
+      # The GitHub source ZIP used to create Atrium does not retain gitlink
+      # metadata. Fetch the exact FlClash mihomo fork explicitly instead,
+      # pinned to a reproducible commit (FlClash branch, 2026-07-01).
+      - name: Fetch Clash.Meta core
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf core/Clash.Meta
+          mkdir -p core/Clash.Meta
+          git -C core/Clash.Meta init -q
+          git -C core/Clash.Meta remote add origin https://github.com/chen08209/Clash.Meta.git
+          git -C core/Clash.Meta fetch --depth 1 origin 80362fc1895dcf60b79b562896653046e0687413
+          git -C core/Clash.Meta checkout -q FETCH_HEAD
+          echo "Clash.Meta pinned to $(git -C core/Clash.Meta rev-parse --short HEAD)"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: core/go.sum
+
+      # core/go.mod replaces mihomo with the pinned local Clash.Meta checkout.
+      # Keep the main module metadata in sync with that checkout before Gradle
+      # invokes :setup:buildGoCore; otherwise newly required transitive modules
+      # (such as sing-shadowtls) can fail with a missing go.sum entry.
+      - name: Sync Go module metadata
+        shell: bash
+        working-directory: core
+        run: |
+          set -euo pipefail
+          go mod tidy
+          go mod verify
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Disk space before cleanup
+        shell: bash
+        run: |
+          df -h
+          sudo du -xh -d1 /usr/local/lib/android/sdk 2>/dev/null | sort -h | tail -20 || true
+          sudo du -xh -d1 /usr/share 2>/dev/null | sort -h | tail -20 || true
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          # Atrium's physical ARM64 build does not use emulator images.
+          sudo rm -rf /usr/local/lib/android/sdk/system-images || true
+          sudo rm -rf /usr/local/lib/android/sdk/emulator || true
+
+          # Remove unrelated preinstalled toolchains and Docker images.
+          sudo rm -rf /usr/share/dotnet || true
+          sudo rm -rf /usr/local/share/powershell || true
+          docker image prune -af || true
+
+          echo "Disk space after cleanup:"
+          df -h
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+          link-to-sdk: true
+
+      - name: Ensure Android build-tools are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "Android SDK root: $SDK_ROOT"
+
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "build-tools;35.0.0" >/tmp/sdkmanager.log 2>&1 || true
+            tail -n 100 /tmp/sdkmanager.log || true
+          fi
+
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner is unavailable under $SDK_ROOT/build-tools" >&2
+            exit 1
+          fi
+          echo "APKSIGNER=$APKSIGNER" >> "$GITHUB_ENV"
+          echo "Using apksigner: $APKSIGNER"
+
+      - name: Prepare Atrium signing key
+        shell: bash
+        env:
+          ATRIUM_KEYSTORE_B64: ${{ secrets.ATRIUM_KEYSTORE_B64 }}
+          ATRIUM_KEY_ALIAS: ${{ secrets.ATRIUM_KEY_ALIAS }}
+          ATRIUM_STORE_PASSWORD: ${{ secrets.ATRIUM_STORE_PASSWORD }}
+          ATRIUM_KEY_PASSWORD: ${{ secrets.ATRIUM_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ATRIUM_KEYSTORE_B64:-}" ] && [ -n "${ATRIUM_KEY_ALIAS:-}" ] && [ -n "${ATRIUM_STORE_PASSWORD:-}" ] && [ -n "${ATRIUM_KEY_PASSWORD:-}" ]; then
+            printf '%s' "$ATRIUM_KEYSTORE_B64" | base64 --decode > android/app/keystore.jks
+          else
+            ATRIUM_KEY_ALIAS=atrium-public-ci
+            ATRIUM_STORE_PASSWORD=atrium-public-ci
+            ATRIUM_KEY_PASSWORD=atrium-public-ci
+            keytool -genkeypair -v -keystore android/app/keystore.jks -storepass "$ATRIUM_STORE_PASSWORD" -keypass "$ATRIUM_KEY_PASSWORD" -alias "$ATRIUM_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Atrium Public CI, OU=Atrium, O=Atrium, L=Unknown, ST=Unknown, C=US"
+          fi
+          {
+            echo "flutter.sdk=${FLUTTER_ROOT:?FLUTTER_ROOT must be set}"
+            echo "keyAlias=$ATRIUM_KEY_ALIAS"
+            echo "storePassword=$ATRIUM_STORE_PASSWORD"
+            echo "keyPassword=$ATRIUM_KEY_PASSWORD"
+          } > android/local.properties
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Disk space before ARM64 build
+        run: df -h
+
+      - name: Build Atrium ARM64
+        run: dart setup.dart android --arch arm64 --env stable -v
+
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find dist -type f -name '*.apk' | head -n 1)"
+          test -n "$APK" || { echo "No APK found in dist/" >&2; exit 1; }
+          echo "APK=$APK"
+          test -x "$APKSIGNER" || { echo "apksigner is not executable: $APKSIGNER" >&2; exit 1; }
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          sha256sum "$APK" | tee Atrium-APK-SHA256.txt
+
+      - name: Normalize artifact name
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p atrium-artifact
+          APK="$(find dist -type f -name '*.apk' | head -n 1)"
+          VERSION="$(python3 - <<'PY'
+          import re
+          s=open('pubspec.yaml', encoding='utf-8').read()
+          m=re.search(r'^version:\s*([^+\s]+)', s, re.M)
+          print(m.group(1) if m else 'dev')
+          PY
+          )"
+          cp "$APK" "atrium-artifact/Atrium-v${VERSION}-arm64-v8a.apk"
+          cp Atrium-APK-SHA256.txt atrium-artifact/
+
+      - name: Upload Atrium APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atrium-Public-Android-arm64
+          path: atrium-artifact/
+          if-no-files-found: error
+          retention-days: 30
