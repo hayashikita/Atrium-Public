@@ -132,7 +132,9 @@ class _TerminalSessionViewState extends State<TerminalSessionView> {
   }
 
   void _send(List<int> value) {
-    _session?.write(value);
+    // Ensure we pass a Uint8List to SSHSession.write to satisfy the expected type.
+    final bytes = value is Uint8List ? value : Uint8List.fromList(value);
+    _session?.write(bytes);
   }
 
   Future<void> _close() async {
