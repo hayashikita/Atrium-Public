@@ -1,5 +1,8 @@
 # Atrium
 
+[中文版(Simplified Chinese)](README_zh_CN.md)
+
+
 Atrium is an open-source network and self-hosted tools console for Android and desktop platforms. The public distribution is formally identified as **Atrium (Public)** in application details, while the product and interface use the shorter Atrium brand.
 
 ## Features
